@@ -1,0 +1,40 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-list"></i> Manage Routes</h4>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'add_route' %}" class="btn btn-primary mb-3">
+                    <i class="fas fa-plus"></i> Add New Route
+                </a>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr><th>ID</th><th>Origin</th><th>Destination</th><th>Distance (KM)</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for route in routes %}
+                            <tr>
+                                <td>{{ route.id }}</td>
+                                <td>{{ route.origin }}</td>
+                                <td>{{ route.destination }}</td>
+                                <td>{{ route.distance_km }}</td>
+                                <td>
+                                    <a href="{% url 'delete_route' route.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this route?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">No routes added yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

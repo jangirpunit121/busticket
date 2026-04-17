@@ -1,0 +1,757 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: 'Segoe UI', 'Poppins', sans-serif;
+        min-height: 100vh;
+    }
+
+    /* Main Container */
+    .booking-container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    /* Three Columns - Left to Right */
+    .three-columns {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    /* Column 1 - Lower Deck (Auto Width) */
+    .column-lower {
+        flex: 1;
+        background: white;
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+
+    .column-lower:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Column 2 - Upper Deck (Auto Width) */
+    .column-upper {
+        flex: 1;
+        background: white;
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+
+    .column-upper:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Column 3 - Summary (280px Fixed Width) */
+    .column-summary {
+        width: 280px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 20px;
+        overflow: hidden;
+    }
+
+    /* Deck Headers */
+    .deck-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1a1a2e;
+        border-left: 4px solid #e74c3c;
+        padding-left: 12px;
+    }
+
+    .deck-title i {
+        margin-right: 10px;
+        color: #e74c3c;
+    }
+
+    /* Driver Seat */
+    .driver-seat {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #2c3e50, #1a1a2e);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        color: white;
+        font-size: 24px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    /* Seat Row */
+    .seat-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        gap: 10px;
+    }
+
+    /* Left Side Seats */
+    .left-seats {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+    }
+
+    /* Right Side Seats */
+    .right-seats {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+        justify-content: flex-end;
+    }
+
+    /* Common Seat Style */
+    .seat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-align: center;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* Sitting Seat */
+    .seat.sitting {
+        width: 55px;
+        height: 55px;
+        font-size: 12px;
+        gap: 3px;
+    }
+
+    /* Sleeper Seat */
+    .seat.sleeper {
+        width: 50px;
+        height: 70px;
+        font-size: 12px;
+        gap: 5px;
+    }
+
+    /* Available Seat */
+    .seat.available {
+        background: #ffffff;
+        border: 2px solid #e0e0e0;
+        color: #333;
+    }
+
+    .seat.available:hover {
+        border-color: #28a745;
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(40,167,69,0.2);
+    }
+
+    /* Selected Seat */
+    .seat.selected {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: 2px solid #1e7e34;
+        color: white;
+        transform: scale(1.02);
+        box-shadow: 0 8px 20px rgba(40,167,69,0.3);
+    }
+
+    /* Sold Seat */
+    .seat.sold {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        border: 2px solid #b91d2c;
+        color: white;
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+    .seat-price {
+        font-size: 9px;
+        margin-top: 2px;
+        font-weight: 500;
+    }
+
+    .seat.available .seat-price {
+        color: #28a745;
+    }
+
+    /* ========== SUMMARY CARD - 280px WIDTH ========== */
+    .summary-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .summary-header {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        color: white;
+        padding: 15px 20px;
+        text-align: center;
+    }
+
+    .summary-header h4 {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .summary-header p {
+        font-size: 10px;
+        opacity: 0.8;
+        margin-top: 3px;
+    }
+
+    .summary-body {
+        padding: 15px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Journey Info */
+    .journey-card {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .route-point {
+        font-weight: 700;
+        font-size: 13px;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+    }
+
+    .route-point i {
+        color: #e74c3c;
+        margin: 0 5px;
+        font-size: 10px;
+    }
+
+    .journey-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #dee2e6;
+    }
+
+    .meta-item {
+        text-align: center;
+        flex: 1;
+    }
+
+    .meta-item i {
+        font-size: 11px;
+        color: #e74c3c;
+        margin-bottom: 3px;
+        display: block;
+    }
+
+    .meta-item span {
+        font-size: 9px;
+        color: #666;
+    }
+
+    /* Selected Seats List */
+    .seats-section {
+        flex: 1;
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .seats-list-container {
+        max-height: 200px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 6px;
+    }
+
+    .seat-item-card {
+        background: white;
+        padding: 8px 10px;
+        border-radius: 10px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s;
+        border: 1px solid #e0e0e0;
+        font-size: 11px;
+    }
+
+    .seat-item-card:hover {
+        transform: translateX(3px);
+        border-color: #28a745;
+    }
+
+    .seat-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .seat-badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+    }
+
+    .seat-badge.sitting {
+        background: #28a745;
+        color: white;
+    }
+
+    .seat-badge.sleeper {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .seat-details {
+        font-weight: 600;
+        font-size: 11px;
+    }
+
+    .seat-details small {
+        font-size: 9px;
+        color: #666;
+        font-weight: normal;
+    }
+
+    .seat-price-tag {
+        font-weight: 700;
+        color: #28a745;
+        font-size: 11px;
+    }
+
+    .empty-seats-message {
+        text-align: center;
+        padding: 20px;
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Total Amount */
+    .total-amount-card {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 12px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    .total-label {
+        font-size: 10px;
+        opacity: 0.9;
+        letter-spacing: 1px;
+    }
+
+    .total-value {
+        font-size: 24px;
+        font-weight: 800;
+        margin-top: 3px;
+    }
+
+    /* Continue Button */
+    .continue-btn {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        color: white;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 12px;
+    }
+
+    .continue-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(40,167,69,0.3);
+    }
+
+    .continue-btn:disabled {
+        background: #adb5bd;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Legend */
+    .legend-container {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        flex-wrap: wrap;
+    }
+
+    .legend-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+    .legend-container div {
+        font-size: 9px;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Footer */
+    .footer-bar {
+        margin-top: 30px;
+        padding: 12px 20px;
+        background: rgba(255,255,255,0.95);
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .footer-bar p {
+        margin: 0;
+        color: #1a1a2e;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .footer-bar i {
+        margin-right: 8px;
+        color: #28a745;
+    }
+
+    .cancellation-badge {
+        background: #e74c3c;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+    }
+
+    /* Scrollbar */
+    .seats-list-container::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .seats-list-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .seats-list-container::-webkit-scrollbar-thumb {
+        background: #28a745;
+        border-radius: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+        .three-columns {
+            flex-direction: column;
+        }
+        .column-lower, .column-upper, .column-summary {
+            width: 100%;
+        }
+        .column-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .seat.sitting {
+            width: 45px;
+            height: 45px;
+            font-size: 10px;
+        }
+        .seat.sleeper {
+            width: 40px;
+            height: 60px;
+            font-size: 10px;
+        }
+        .journey-meta {
+            flex-direction: column;
+            gap: 5px;
+        }
+        .footer-bar {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="booking-container">
+    <!-- Three Columns - Left to Right -->
+    <div class="three-columns">
+
+        <!-- COLUMN 1: LOWER DECK -->
+        <div class="column-lower">
+            <div class="deck-title">
+                <i class="fas fa-bus"></i> Lower Deck
+            </div>
+            <div class="driver-seat">
+                <i class="fas fa-steering-wheel"></i>
+            </div>
+
+            {% for seat in sitting_seats %}
+                {% if forloop.counter0|divisibleby:3 %}
+                <div class="seat-row">
+                    <div class="left-seats">
+                        <div class="seat sitting {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
+                             data-seat="{{ seat.seat_number }}"
+                             data-price="{{ sitting_price }}"
+                             data-type="Sitting"
+                             onclick="selectSeat(this)">
+                            <div>{{ seat.seat_number }}</div>
+                            <div class="seat-price">₹{{ sitting_price|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                    <div class="right-seats">
+                {% else %}
+                        <div class="seat sitting {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
+                             data-seat="{{ seat.seat_number }}"
+                             data-price="{{ sitting_price }}"
+                             data-type="Sitting"
+                             onclick="selectSeat(this)">
+                            <div>{{ seat.seat_number }}</div>
+                            <div class="seat-price">₹{{ sitting_price|floatformat:0 }}</div>
+                        </div>
+                {% endif %}
+
+                {% if forloop.counter|divisibleby:3 %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- COLUMN 2: UPPER DECK -->
+        <div class="column-upper">
+            <div class="deck-title">
+                <i class="fas fa-bed"></i> Upper Deck
+            </div>
+
+            {% for seat in sleeper_seats %}
+                {% if forloop.counter0|divisibleby:3 %}
+                <div class="seat-row">
+                    <div class="left-seats">
+                        <div class="seat sleeper {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
+                             data-seat="{{ seat.seat_number }}"
+                             data-price="{{ sleeper_price }}"
+                             data-type="Sleeper"
+                             onclick="selectSeat(this)">
+                            <div>{{ seat.seat_number }}</div>
+                            <div class="seat-price">₹{{ sleeper_price|floatformat:0 }}</div>
+                        </div>
+                    </div>
+                    <div class="right-seats">
+                {% else %}
+                        <div class="seat sleeper {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
+                             data-seat="{{ seat.seat_number }}"
+                             data-price="{{ sleeper_price }}"
+                             data-type="Sleeper"
+                             onclick="selectSeat(this)">
+                            <div>{{ seat.seat_number }}</div>
+                            <div class="seat-price">₹{{ sleeper_price|floatformat:0 }}</div>
+                        </div>
+                {% endif %}
+
+                {% if forloop.counter|divisibleby:3 %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- COLUMN 3: SUMMARY - 280px WIDTH -->
+        <div class="column-summary">
+            <div class="summary-card">
+                <div class="summary-header">
+                    <h4><i class="fas fa-ticket-alt"></i> Summary</h4>
+                    <p>Review & Confirm</p>
+                </div>
+
+                <div class="summary-body">
+                    <!-- Journey Details -->
+                    <div class="journey-card">
+                        <div class="route-point">
+                            {{ origin }} <i class="fas fa-arrow-right"></i> {{ destination }}
+                        </div>
+                        <div class="journey-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ schedule.travel_date|date:"d M Y" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ schedule.departure_time|time:"h:i A" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-road"></i>
+                                <span>{{ distance }} km</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Seats -->
+                    <div class="seats-section">
+                        <div class="section-title">
+                            <i class="fas fa-chair"></i> Selected Seats
+                        </div>
+                        <div id="selectedSeatsContainer" class="seats-list-container">
+                            <div class="empty-seats-message">
+                                <i class="fas fa-chair fa-2x mb-2 d-block"></i>
+                                <span>No seats selected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Amount -->
+                    <div class="total-amount-card">
+                        <div class="total-label">TOTAL</div>
+                        <div class="total-value">₹ <span id="totalPrice">0</span></div>
+                    </div>
+
+                    <!-- Continue Button -->
+                    <form method="POST" action="{% url 'passenger_details' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="selected_seats" id="selectedSeatsInput">
+                        <button type="submit" class="continue-btn" id="continueBtn" disabled>
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Legend -->
+                    <div class="legend-container">
+                        <div><span class="legend-dot" style="background: white; border: 2px solid #ddd;"></span> Available</div>
+                        <div><span class="legend-dot" style="background: #28a745;"></span> Selected</div>
+                        <div><span class="legend-dot" style="background: #dc3545;"></span> Booked</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-bar">
+        <p><i class="fas fa-shield-alt"></i> Safe & Secure Booking</p>
+        <p><i class="fas fa-headset"></i> 24/7 Support</p>
+        <p><i class="fas fa-tag"></i> Best Price</p>
+        <div class="cancellation-badge">
+            <i class="fas fa-clock"></i> Free Cancellation
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSeats = [];
+
+    function selectSeat(element) {
+        if (element.classList.contains('sold')) return;
+
+        let seatNum = element.dataset.seat;
+        let price = parseFloat(element.dataset.price);
+        let type = element.dataset.type;
+
+        if (selectedSeats.includes(seatNum)) {
+            selectedSeats = selectedSeats.filter(s => s !== seatNum);
+            element.classList.remove('selected');
+            element.classList.add('available');
+        } else {
+            selectedSeats.push(seatNum);
+            element.classList.remove('available');
+            element.classList.add('selected');
+        }
+
+        updateSummary();
+    }
+
+    function updateSummary() {
+        let container = document.getElementById('selectedSeatsContainer');
+        let totalEl = document.getElementById('totalPrice');
+        let btn = document.getElementById('continueBtn');
+        let selectedInput = document.getElementById('selectedSeatsInput');
+
+        if (selectedSeats.length === 0) {
+            container.innerHTML = `<div class="empty-seats-message">
+                                        <i class="fas fa-chair fa-2x mb-2 d-block"></i>
+                                        <span>No seats selected</span>
+                                    </div>`;
+            totalEl.innerText = '0';
+            btn.disabled = true;
+            selectedInput.value = '';
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+
+        selectedSeats.forEach(seat => {
+            let element = document.querySelector(`[data-seat="${seat}"]`);
+            let price = parseFloat(element.dataset.price);
+            let type = element.dataset.type;
+            total += price;
+            let icon = type === 'Sitting' ? 'fa-chair' : 'fa-bed';
+            let badgeClass = type === 'Sitting' ? 'sitting' : 'sleeper';
+            html += `<div class="seat-item-card">
+                        <div class="seat-info">
+                            <div class="seat-badge ${badgeClass}">
+                                <i class="fas ${icon}"></i>
+                            </div>
+                            <div class="seat-details">
+                                <strong>${seat}</strong> <small>(${type})</small>
+                            </div>
+                        </div>
+                        <div class="seat-price-tag">₹${price}</div>
+                    </div>`;
+        });
+
+        container.innerHTML = html;
+        totalEl.innerText = total;
+        btn.disabled = false;
+        selectedInput.value = selectedSeats.join(',');
+    }
+</script>
+{% endblock %}

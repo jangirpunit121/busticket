@@ -1,0 +1,72 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-calendar-alt"></i> Schedule Bookings</h4>
+                <small>{{ schedule.bus.bus_name }} | {{ schedule.route.origin }} → {{ schedule.route.destination }} | {{ schedule.travel_date|date:"d M Y" }}</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Passenger</th>
+                                <th>Seat No.</th>
+                                <th>Boarding</th>
+                                <th>Dropping</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>#{{ booking.booking_id|default:booking.id }}</td>
+                                <td>
+                                    {% for passenger in booking.passengers.all %}
+                                        {{ passenger.passenger_name }}<br>
+                                        <small>{{ passenger.passenger_age }}/{{ passenger.passenger_gender }}</small>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% for passenger in booking.passengers.all %}
+                                        <span class="badge bg-primary">{{ passenger.seat_number }}</span><br>
+                                    {% endfor %}
+                                </td>
+                                <td>{{ booking.boarding_stop }}</td>
+                                <td>{{ booking.dropping_stop }}</td>
+                                <td>₹{{ booking.final_amount }}</td>
+                                <td>
+                                    {% if booking.payment_status == 'completed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking.payment_status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Failed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <i class="fas fa-ticket-alt fa-3x text-muted mb-2 d-block"></i>
+                                    No bookings for this schedule
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <a href="{% url 'vendor_dashboard' %}" class="btn btn-secondary mt-3">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

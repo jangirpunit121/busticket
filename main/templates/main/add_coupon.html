@@ -1,0 +1,89 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-ticket-alt"></i> Add New Coupon</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Coupon Code <span class="text-danger">*</span></label>
+                            <input type="text" name="code" class="form-control text-uppercase" placeholder="e.g., SAVE10" required>
+                            <small class="text-muted">Use uppercase letters only</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Coupon Type <span class="text-danger">*</span></label>
+                            <select name="coupon_type" class="form-control" required>
+                                <option value="percentage">Percentage (%)</option>
+                                <option value="fixed">Fixed Amount (₹)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Discount Value <span class="text-danger">*</span></label>
+                            <input type="number" name="discount_value" class="form-control" step="0.01" placeholder="e.g., 10 for 10% or ₹100" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Minimum Order Amount</label>
+                            <input type="number" name="min_order_amount" class="form-control" step="0.01" placeholder="e.g., 500" value="0">
+                            <small class="text-muted">Minimum booking amount to apply this coupon</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Valid From <span class="text-danger">*</span></label>
+                            <input type="date" name="valid_from" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Valid To <span class="text-danger">*</span></label>
+                            <input type="date" name="valid_to" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Usage Limit</label>
+                        <input type="number" name="usage_limit" class="form-control" value="100" min="1">
+                        <small class="text-muted">Maximum number of times this coupon can be used</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Example:</strong><br>
+                        - Percentage: 10% off on minimum ₹500<br>
+                        - Fixed: ₹100 off on minimum ₹500
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-save"></i> Create Coupon
+                    </button>
+                    <a href="{% url 'manage_coupons' %}" class="btn btn-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left"></i> Back to Coupons
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="valid_from"]').min = today;
+    document.querySelector('input[name="valid_from"]').value = today;
+    
+    // Set valid to 30 days from today
+    const thirtyDays = new Date();
+    thirtyDays.setDate(thirtyDays.getDate() + 30);
+    document.querySelector('input[name="valid_to"]').min = today;
+    document.querySelector('input[name="valid_to"]').value = thirtyDays.toISOString().split('T')[0];
+</script>
+{% endblock %}

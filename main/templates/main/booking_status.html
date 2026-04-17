@@ -1,0 +1,233 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header {% if booking.payment_status == 'completed' %}bg-success{% else %}bg-warning{% endif %} text-white">
+                <h4 class="mb-0"><i class="fas fa-ticket-alt"></i> Booking Status</h4>
+                <small>Booking ID: {{ booking.booking_id }}</small>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    {% if booking.payment_status == 'completed' %}
+                        <i class="fas fa-check-circle fa-4x text-success"></i>
+                        <h3 class="mt-2">Booking Confirmed!</h3>
+                        <p class="text-success">Your ticket has been confirmed. Happy Journey!</p>
+                    {% elif booking.payment_status == 'pending' %}
+                        <i class="fas fa-hourglass-half fa-4x text-warning"></i>
+                        <h3 class="mt-2">Payment Pending</h3>
+                        <p class="text-warning">Your booking is pending. Please complete payment.</p>
+                    {% else %}
+                        <i class="fas fa-times-circle fa-4x text-danger"></i>
+                        <h3 class="mt-2">Payment Failed</h3>
+                        <p class="text-danger">Payment failed. Please try again.</p>
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <!-- Ticket Details -->
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-bus"></i> Ticket Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-bordered table-sm">
+                                    <tr>
+                                        <th width="40%">Booking ID</th>
+                                        <td><strong>{{ booking.booking_id }}</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Booking Date</th>
+                                        <td>{{ booking.booking_date|date:"d M Y, h:i A" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Travel Date</th>
+                                        <td>{{ booking.travel_date|date:"d M Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Bus Name</th>
+                                        <td>{{ booking.schedule.bus.bus_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Bus Number</th>
+                                        <td>{{ booking.schedule.bus.bus_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Bus Type</th>
+                                        <td>{{ booking.schedule.bus.bus_type }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Route</th>
+                                        <td>{{ booking.boarding_stop }} <i class="fas fa-arrow-right"></i> {{ booking.dropping_stop }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Full Route</th>
+                                        <td><small>{{ booking.schedule.route.origin }} → {{ booking.schedule.route.destination }}</small></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Departure Time</th>
+                                        <td>{{ booking.schedule.departure_time|time:"h:i A" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Arrival Time</th>
+                                        <td>{{ booking.schedule.arrival_time|time:"h:i A" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Journey Distance</th>
+                                        <td>{{ booking.journey_distance }} km</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Passenger Details -->
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-users"></i> Passenger Details</h5>
+                            </div>
+                            <div class="card-body">
+                                {% for passenger in booking.passengers.all %}
+                                <div class="border-bottom mb-2 pb-2">
+                                    <strong>Passenger {{ forloop.counter }}</strong>
+                                    <table class="table table-sm table-borderless mt-2">
+                                        <tr>
+                                            <th width="35%">Seat Number</th>
+                                            <td><strong>{{ passenger.seat_number }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Seat Type</th>
+                                            <td>{{ passenger.seat.seat_type|title|default:"Sitting" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Name</th>
+                                            <td>{{ passenger.passenger_name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Age</th>
+                                            <td>{{ passenger.passenger_age }} years</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Gender</th>
+                                            <td>{{ passenger.passenger_gender }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Seat Price</th>
+                                            <td>₹{{ passenger.seat_price }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                {% empty %}
+                                <div class="alert alert-warning">No passenger details found</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Details -->
+                        <div class="card">
+                            <div class="card-header bg-dark text-white">
+                                <h5 class="mb-0"><i class="fas fa-credit-card"></i> Payment Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-bordered table-sm">
+                                    <tr>
+                                        <th width="40%">Total Amount</th>
+                                        <td>₹{{ booking.total_amount }}</td>
+                                    </tr>
+                                    {% if booking.discount_amount > 0 %}
+                                    <tr>
+                                        <th>Discount</th>
+                                        <td class="text-success">- ₹{{ booking.discount_amount }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <th>Final Amount</th>
+                                        <td><strong>₹{{ booking.final_amount }}</strong></td>
+                                    </tr>
+                                    {% if booking.coupon_code %}
+                                    <tr>
+                                        <th>Coupon Applied</th>
+                                        <td>{{ booking.coupon_code }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <th>Payment Status</th>
+                                        <td>
+                                            {% if booking.payment_status == 'completed' %}
+                                                <span class="badge bg-success">Paid</span>
+                                            {% elif booking.payment_status == 'pending' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Failed</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% if booking.payment_id %}
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <td><small>{{ booking.payment_id }}</small></td>
+                                    </tr>
+                                    {% endif %}
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Details -->
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0"><i class="fas fa-phone-alt"></i> Contact Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Phone Number:</strong> {{ booking.phone_number|default:booking.user.profile.phone }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Email:</strong> {{ booking.email|default:booking.user.email }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print Ticket
+                    </button>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-info">
+                        <i class="fas fa-list"></i> My Bookings
+                    </a>
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    {% if booking.payment_status == 'failed' %}
+                    <a href="{% url 'retry_payment' booking.id %}" class="btn btn-warning">
+                        <i class="fas fa-credit-card"></i> Retry Payment
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .btn, .navbar, .footer, .btn-close, .alert {
+            display: none !important;
+        }
+        .card {
+            border: 1px solid #ddd !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-ticket-alt"></i> My Bookings</h4>
+            </div>
+            <div class="card-body">
+                {% if bookings %}
+                    {% for booking in bookings %}
+                    <div class="card mb-3 border">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    <h6>{{ booking.booking_id }}</h6>
+                                    <small>{{ booking.booking_date|date:"d M Y" }}</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>{{ booking.boarding_stop }}</strong> <i class="fas fa-arrow-right"></i> <strong>{{ booking.dropping_stop }}</strong>
+                                    <br><small>{{ booking.schedule.bus.bus_name }} | {{ booking.travel_date|date:"d M Y" }}</small>
+                                </div>
+                                <div class="col-md-2">
+                                    ₹{{ booking.final_amount }}
+                                </div>
+                                <div class="col-md-2">
+                                    {% if booking.payment_status == 'completed' %}
+                                        <span class="badge bg-success">Confirmed</span>
+                                    {% elif booking.payment_status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Failed</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <a href="{% url 'booking_status' booking.id %}" class="btn btn-sm btn-info">View</a>
+                                    {% if booking.payment_status == 'failed' %}
+                                        <a href="{% url 'retry_payment' booking.id %}" class="btn btn-sm btn-warning">Pay Now</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-ticket-alt fa-4x text-muted mb-3"></i>
+                        <h4>No bookings yet</h4>
+                        <a href="{% url 'search_buses' %}" class="btn btn-primary">Book Your First Ticket</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

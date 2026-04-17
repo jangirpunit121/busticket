@@ -1,0 +1,29 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row min-vh-80 align-items-center">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-5">
+                <i class="fas fa-bus fa-4x text-primary mb-3"></i>
+                <h1 class="display-4 mb-3">Travel Made Easy</h1>
+                <p class="lead mb-4">Book bus tickets online with best prices, comfortable seats, and secure payment.</p>
+                <div class="row g-3 justify-content-center">
+                    <div class="col-md-4">
+                        <a href="{% url 'user_login' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-user"></i> User Login
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'vendor_login' %}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-store"></i> Vendor Login
+                        </a>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <p>New user? <a href="{% url 'user_register' %}">Create an account</a> | Want to become a vendor? <a href="{% url 'vendor_register' %}">Register as Vendor</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

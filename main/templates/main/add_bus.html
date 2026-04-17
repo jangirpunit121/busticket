@@ -1,0 +1,44 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-bus"></i> Add New Bus</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Bus Name</label>
+                        <input type="text" name="bus_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bus Number</label>
+                        <input type="text" name="bus_number" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bus Type</label>
+                        <select name="bus_type" class="form-control" required>
+                            <option value="AC">AC</option>
+                            <option value="Non-AC">Non-AC</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sitting Seats</label>
+                            <input type="number" name="total_sitting_seats" class="form-control" value="30" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sleeper Seats</label>
+                            <input type="number" name="total_sleeper_seats" class="form-control" value="10" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add Bus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

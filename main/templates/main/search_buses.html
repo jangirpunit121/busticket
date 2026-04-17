@@ -1,0 +1,52 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-search"></i> Search Buses</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="GET" action="{% url 'search_buses' %}">
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label fw-bold"><i class="fas fa-circle-dot text-success"></i> From</label>
+                            <input type="text" name="origin" class="form-control form-control-lg" 
+                                   placeholder="Enter boarding point" required list="stopsList">
+                        </div>
+                        <div class="col-md-2 mb-3 text-center">
+                            <div class="mt-4"><i class="fas fa-exchange-alt fa-2x text-muted"></i></div>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label fw-bold"><i class="fas fa-flag-checkered text-danger"></i> To</label>
+                            <input type="text" name="destination" class="form-control form-control-lg" 
+                                   placeholder="Enter dropping point" required list="stopsList">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold"><i class="fas fa-calendar-alt"></i> Travel Date</label>
+                            <input type="date" name="travel_date" class="form-control form-control-lg" required id="travelDate">
+                        </div>
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search"></i> Search Buses
+                            </button>
+                        </div>
+                    </div>
+                    <datalist id="stopsList">
+                        {% for stop in stops %}
+                        <option value="{{ stop }}">
+                        {% endfor %}
+                    </datalist>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('travelDate').min = today;
+    document.getElementById('travelDate').value = today;
+</script>
+{% endblock %}

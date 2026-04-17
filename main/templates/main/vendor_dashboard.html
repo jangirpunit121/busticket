@@ -1,0 +1,416 @@
+{% extends 'main/base.html' %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .bus-card {
+        margin-bottom: 20px;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .bus-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .bus-header:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+    .bus-header .chevron {
+        transition: transform 0.3s;
+    }
+    .bus-header.collapsed .chevron {
+        transform: rotate(-90deg);
+    }
+    .schedule-details {
+        padding: 20px;
+        background: #f8f9fa;
+        display: none;
+    }
+    .schedule-details.show {
+        display: block;
+    }
+    .schedule-item {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-left: 4px solid #ff9800;
+        transition: all 0.3s;
+    }
+    .schedule-item:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transform: translateX(5px);
+    }
+    .stop-badge {
+        background: #17a2b8;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        margin: 2px;
+        display: inline-block;
+    }
+    .btn-action {
+        margin: 2px;
+        border-radius: 20px;
+    }
+    .coupon-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    .quick-action-btn {
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Welcome Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3><i class="fas fa-store"></i> Welcome back, {{ user.username }}!</h3>
+                <p class="text-muted">Manage your buses, schedules, track bookings and earnings.</p>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-0">{{ total_buses }}</h2>
+                                <p class="mb-0">Total Buses</p>
+                            </div>
+                            <i class="fas fa-bus fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-0">{{ total_bookings }}</h2>
+                                <p class="mb-0">Total Bookings</p>
+                            </div>
+                            <i class="fas fa-ticket-alt fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-0">₹{{ total_earning|floatformat:0 }}</h2>
+                                <p class="mb-0">Total Earnings</p>
+                            </div>
+                            <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-0">{{ coupons.count }}</h2>
+                                <p class="mb-0">Active Coupons</p>
+                            </div>
+                            <i class="fas fa-tag fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'add_bus' %}" class="btn btn-primary w-100 quick-action-btn">
+                            <i class="fas fa-plus-circle"></i> Add Bus
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'add_route' %}" class="btn btn-info w-100 quick-action-btn">
+                            <i class="fas fa-route"></i> Add Route
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'add_schedule' %}" class="btn btn-warning w-100 quick-action-btn">
+                            <i class="fas fa-calendar-plus"></i> Add Schedule
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'add_coupon' %}" class="btn btn-success w-100 quick-action-btn">
+                            <i class="fas fa-ticket-alt"></i> Add Coupon
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Buses & Schedules Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-bus"></i> Your Buses & Schedules</h5>
+            </div>
+            <div class="card-body">
+                {% if buses %}
+                    {% for bus in buses %}
+                    <div class="bus-card">
+                        <div class="bus-header" onclick="toggleBus('bus_{{ bus.id }}')">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <i class="fas fa-bus fa-lg"></i>
+                                    <strong>{{ bus.bus_name }}</strong>
+                                </div>
+                                <div class="col-md-2">
+                                    <small><i class="fas fa-hashtag"></i> {{ bus.bus_number }}</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <span class="badge bg-light text-dark">{{ bus.bus_type }}</span>
+                                </div>
+                                <div class="col-md-3">
+                                    <small><i class="fas fa-chair"></i> S:{{ bus.total_sitting_seats }} | <i class="fas fa-bed"></i> SL:{{ bus.total_sleeper_seats }}</small>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <span class="badge bg-info">{{ bus.schedules.count }} Schedules</span>
+                                    <i class="fas fa-chevron-down chevron ms-2"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-details" id="bus_{{ bus.id }}">
+                            <!-- Bus Actions -->
+                            <div class="mb-3">
+                                <a href="{% url 'edit_bus' bus.id %}" class="btn btn-sm btn-warning btn-action">
+                                    <i class="fas fa-edit"></i> Edit Bus
+                                </a>
+                                <a href="{% url 'delete_bus' bus.id %}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('Delete this bus? This will delete all schedules and seats too!')">
+                                    <i class="fas fa-trash"></i> Delete Bus
+                                </a>
+                                <a href="{% url 'view_bookings_bus' bus.id %}" class="btn btn-sm btn-info btn-action">
+                                    <i class="fas fa-ticket-alt"></i> View Bookings
+                                </a>
+                                <a href="{% url 'add_schedule' %}" class="btn btn-sm btn-success btn-action">
+                                    <i class="fas fa-plus"></i> Add Schedule
+                                </a>
+                            </div>
+                            
+                            <!-- Schedules List -->
+                            {% with schedules=bus.schedules.all %}
+                                {% if schedules %}
+                                    <h6><i class="fas fa-calendar-alt"></i> Schedules:</h6>
+                                    {% for schedule in schedules %}
+                                    <div class="schedule-item">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2">
+                                                <strong>{{ schedule.travel_date|date:"d M Y" }}</strong>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <i class="fas fa-map-marker-alt text-danger"></i> {{ schedule.route.origin }}
+                                                <i class="fas fa-arrow-right mx-1"></i>
+                                                <i class="fas fa-map-marker-alt text-success"></i> {{ schedule.route.destination }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <i class="fas fa-clock"></i> {{ schedule.departure_time|time:"h:i A" }} - {{ schedule.arrival_time|time:"h:i A" }}
+                                            </div>
+                                            <div class="col-md-2">
+                                                <i class="fas fa-tag"></i> ₹{{ schedule.base_fare_per_km }}/km
+                                            </div>
+                                            <div class="col-md-3 text-end">
+                                                <a href="{% url 'edit_schedule' schedule.id %}" class="btn btn-sm btn-warning btn-action">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'delete_schedule' schedule.id %}" class="btn btn-sm btn-danger btn-action" onclick="return confirm('Delete this schedule?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                                <a href="{% url 'view_schedule_bookings' schedule.id %}" class="btn btn-sm btn-info btn-action">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        {% with stops=schedule.route.stops.all %}
+                                            {% if stops %}
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-map-marker-alt"></i> Stops: 
+                                                    {{ schedule.route.origin }}
+                                                    {% for stop in stops %}
+                                                     → <span class="stop-badge">{{ stop.stop_name }}</span>
+                                                    {% endfor %}
+                                                     → {{ schedule.route.destination }}
+                                                </small>
+                                            </div>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> No schedules added for this bus.
+                                        <a href="{% url 'add_schedule' %}" class="alert-link">Add Schedule</a>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <h5>No buses added yet!</h5>
+                        <p>Click the "Add Bus" button to get started.</p>
+                        <a href="{% url 'add_bus' %}" class="btn btn-primary">Add Your First Bus</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Coupons Section -->
+        <div class="card">
+            <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <h5 class="mb-0"><i class="fas fa-ticket-alt"></i> Coupon Management</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <p class="text-muted mb-0">Create discount coupons to attract more customers</p>
+                    <a href="{% url 'add_coupon' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Add New Coupon
+                    </a>
+                </div>
+                
+                {% if coupons %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Type</th>
+                                    <th>Discount</th>
+                                    <th>Min Order</th>
+                                    <th>Valid From</th>
+                                    <th>Valid To</th>
+                                    <th>Used/Limit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for coupon in coupons %}
+                                <tr>
+                                    <td><strong class="text-uppercase">{{ coupon.code }}</strong></td>
+                                    <td>
+                                        {% if coupon.coupon_type == 'percentage' %}
+                                            <span class="badge bg-info">Percentage</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Fixed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if coupon.coupon_type == 'percentage' %}
+                                            <span class="text-success">{{ coupon.discount_value }}% OFF</span>
+                                        {% else %}
+                                            <span class="text-success">₹{{ coupon.discount_value }} OFF</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ coupon.min_order_amount }}</td>
+                                    <td>{{ coupon.valid_from|date:"d M Y" }}</td>
+                                    <td>{{ coupon.valid_to|date:"d M Y" }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-info" style="width: {% widthratio coupon.used_count coupon.usage_limit 100 %}%">
+                                                {{ coupon.used_count }}/{{ coupon.usage_limit }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if coupon.is_active and coupon.valid_to >= today %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_coupon' coupon.id %}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_coupon' coupon.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this coupon?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-ticket-alt fa-2x mb-2"></i>
+                        <h5>No coupons created yet!</h5>
+                        <p>Create discount coupons to boost your sales.</p>
+                        <a href="{% url 'add_coupon' %}" class="btn btn-success">Create First Coupon</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleBus(busId) {
+        const element = document.getElementById(busId);
+        const header = element.previousElementSibling;
+        
+        if (element.classList.contains('show')) {
+            element.classList.remove('show');
+            header.classList.add('collapsed');
+        } else {
+            element.classList.add('show');
+            header.classList.remove('collapsed');
+        }
+    }
+    
+    // Auto expand first bus
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstBus = document.querySelector('.schedule-details');
+        if (firstBus) {
+            firstBus.classList.add('show');
+        }
+    });
+</script>
+{% endblock %}

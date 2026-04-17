@@ -1,0 +1,334 @@
+{% extends 'main/base.html' %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-option {
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .payment-option:hover {
+        border-color: #28a745;
+        background: #f8f9fa;
+    }
+    .payment-option.selected {
+        border-color: #28a745;
+        background: #e8f5e9;
+    }
+    .upi-details {
+        display: none;
+        margin-top: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        text-align: center;
+    }
+    .upi-details.show {
+        display: block;
+    }
+    .qr-container {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        display: inline-block;
+        margin: 10px auto;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .copy-btn {
+        cursor: pointer;
+        padding: 5px 12px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+    .copy-btn:hover {
+        background: #0056b3;
+    }
+    .upi-id-box {
+        background: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        display: inline-block;
+        font-size: 18px;
+        font-weight: bold;
+        color: #28a745;
+    }
+    .btn-paid {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 12px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 10px;
+        width: 100%;
+        margin-top: 15px;
+    }
+    .btn-paid:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40,167,69,0.3);
+    }
+    #qrcode {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    #qrcode img {
+        width: 200px;
+        height: 200px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-credit-card"></i> Payment</h4>
+                <small>Choose your payment method</small>
+            </div>
+            <div class="card-body">
+                <!-- Booking Summary -->
+                <div class="alert alert-info">
+                    <h5>Booking Summary</h5>
+                    <p class="mb-1"><strong>From:</strong> {{ booking_data.origin }}</p>
+                    <p class="mb-1"><strong>To:</strong> {{ booking_data.destination }}</p>
+                    <p class="mb-1"><strong>Distance:</strong> {{ booking_data.distance }} km</p>
+                    <p class="mb-1"><strong>Seats:</strong> {{ booking_data.selected_seats|join:", " }}</p>
+                    <p class="mb-1"><strong>Subtotal:</strong> ₹{{ subtotal }}</p>
+                    {% if booking_data.coupon_code %}
+                    <p class="mb-1"><strong>Coupon:</strong> {{ booking_data.coupon_code }} (₹{{ booking_data.discount_amount }} off)</p>
+                    {% endif %}
+                    <p class="mb-0"><strong>Total Amount:</strong> <span class="h5 text-success">₹{{ booking_data.final_amount }}</span></p>
+                </div>
+
+                <!-- Payment Options -->
+                <h5 class="mb-3">Select Payment Method</h5>
+                
+                <!-- Razorpay Option -->
+                <div class="payment-option" onclick="selectPayment('razorpay')" id="razorpayOption">
+                    <div class="d-flex align-items-center">
+                        <div class="form-check me-3">
+                            <input type="radio" name="payment_method" value="razorpay" class="form-check-input" id="razorpayRadio">
+                        </div>
+                        <div>
+                            <i class="fab fa-razorpay fa-2x text-primary"></i>
+                            <strong class="ms-2">Pay with Razorpay</strong>
+                            <p class="text-muted mb-0 small">Credit/Debit Card, Net Banking, UPI, Wallet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI Option -->
+                <div class="payment-option" onclick="selectPayment('upi')" id="upiOption">
+                    <div class="d-flex align-items-center">
+                        <div class="form-check me-3">
+                            <input type="radio" name="payment_method" value="upi" class="form-check-input" id="upiRadio">
+                        </div>
+                        <div>
+                            <i class="fas fa-mobile-alt fa-2x text-primary"></i>
+                            <strong class="ms-2">Pay with UPI</strong>
+                            <p class="text-muted mb-0 small">Google Pay, PhonePe, Paytm, Any UPI App</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI Details with QR Code -->
+                <div id="upiDetails" class="upi-details">
+                    <div class="text-center">
+                        <i class="fas fa-qrcode fa-4x text-success mb-3"></i>
+                        <h5>Scan QR Code to Pay</h5>
+                        
+                        <!-- QR Code Container -->
+                        <div class="qr-container">
+                            <div id="qrcode"></div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <p class="mb-2"><strong>UPI ID:</strong></p>
+                            <div class="upi-id-box">
+                                <i class="fas fa-id-card"></i> 7678500304@axl
+                                <button class="copy-btn" onclick="copyUPI()">Copy</button>
+                            </div>
+                            <p class="mt-3 mb-1"><strong>Amount:</strong> ₹{{ booking_data.final_amount }}</p>
+                            <p class="mb-1"><strong>Payee Name:</strong> BusTicket Booking</p>
+                            <p class="text-muted small mt-3">After completing payment, click the button below</p>
+                        </div>
+                        
+                        <!-- I Have Done Payment Button -->
+                        <button class="btn-paid" onclick="confirmUPIPayment()">
+                            <i class="fas fa-check-circle"></i> I have done the payment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Razorpay Button -->
+                <div class="mt-4">
+                    <button id="razorpayBtn" class="btn btn-success w-100 btn-lg" style="display: none;" onclick="payWithRazorpay()">
+                        <i class="fab fa-razorpay"></i> Pay ₹{{ booking_data.final_amount }} with Razorpay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedMethod = null;
+    
+    // Generate QR Code
+    function generateQRCode() {
+        const upiId = '7678500304@axl';
+        const amount = {{ booking_data.final_amount }};
+        const name = 'BusTicket Booking';
+        const note = 'Bus Ticket Payment';
+        
+        // Create UPI payment URL
+        const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+        
+        // Clear previous QR code
+        document.getElementById('qrcode').innerHTML = '';
+        
+        // Generate new QR code
+        new QRCode(document.getElementById("qrcode"), {
+            text: upiUrl,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+    
+    function selectPayment(method) {
+        selectedMethod = method;
+        
+        // Reset all options
+        document.getElementById('razorpayOption').classList.remove('selected');
+        document.getElementById('upiOption').classList.remove('selected');
+        document.getElementById('razorpayBtn').style.display = 'none';
+        document.getElementById('upiDetails').classList.remove('show');
+        
+        // Reset radio buttons
+        document.getElementById('razorpayRadio').checked = false;
+        document.getElementById('upiRadio').checked = false;
+        
+        // Highlight selected
+        if (method === 'razorpay') {
+            document.getElementById('razorpayOption').classList.add('selected');
+            document.getElementById('razorpayRadio').checked = true;
+            document.getElementById('razorpayBtn').style.display = 'block';
+        } else if (method === 'upi') {
+            document.getElementById('upiOption').classList.add('selected');
+            document.getElementById('upiRadio').checked = true;
+            document.getElementById('upiDetails').classList.add('show');
+            generateQRCode(); // Generate QR code when UPI is selected
+        }
+    }
+    
+    function payWithRazorpay() {
+        fetch('/api/create-order/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ amount: {{ booking_data.final_amount }} })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                var options = {
+                    key: data.key,
+                    amount: data.amount,
+                    currency: 'INR',
+                    name: 'BusTicket',
+                    description: 'Bus Ticket Booking',
+                    order_id: data.order_id,
+                    handler: function(response) {
+                        verifyPayment(response);
+                    }
+                };
+                var rzp = new Razorpay(options);
+                rzp.open();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+    }
+    
+    function verifyPayment(response) {
+        fetch('/api/verify-payment/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert('Payment Successful! Booking confirmed.');
+                window.location.href = '/my-bookings/';
+            } else {
+                alert('Payment verification failed! ' + data.error);
+                window.location.href = '/my-bookings/';
+            }
+        });
+    }
+    
+    function confirmUPIPayment() {
+        if (confirm(`Have you made the payment of ₹{{ booking_data.final_amount }} to UPI ID 7678500304@axl?`)) {
+            // Show loading
+            const btn = document.querySelector('.btn-paid');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            btn.disabled = true;
+            
+            // Verify UPI payment
+            fetch('/api/verify-upi-payment/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ 
+                    upi_id: '7678500304@axl',
+                    amount: {{ booking_data.final_amount }},
+                    transaction_id: 'UPI' + Date.now()
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Payment recorded! Your booking is confirmed.');
+                    window.location.href = '/my-bookings/';
+                } else {
+                    alert('Error: ' + data.error);
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert('Error verifying payment. Please contact support.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+    }
+    
+    function copyUPI() {
+        const upiId = '7678500304@axl';
+        navigator.clipboard.writeText(upiId);
+        alert('UPI ID copied: ' + upiId);
+    }
+</script>
+{% endblock %}

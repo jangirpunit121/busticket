@@ -1,0 +1,421 @@
+{% extends 'main/base.html' %}
+
+{% block extra_css %}
+<style>
+    .stop-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        position: relative;
+        transition: all 0.3s;
+    }
+    .stop-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .remove-stop {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .remove-stop:hover {
+        transform: scale(1.1);
+    }
+    .add-stop-btn {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+    .preview-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    .stop-badge {
+        display: inline-block;
+        background: #ff9800;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin: 5px;
+        font-size: 12px;
+    }
+    .price-tag {
+        background: #28a745;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 11px;
+        margin-left: 5px;
+    }
+    .route-line {
+        position: relative;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+    }
+    .route-point {
+        text-align: center;
+        padding: 10px;
+        background: #f0f0f0;
+        border-radius: 8px;
+        margin: 5px;
+    }
+    .btn-submit {
+        background: linear-gradient(135deg, #ff9800, #f44336);
+        color: white;
+        border: none;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 25px;
+        margin-top: 20px;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255,152,0,0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-11">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-calendar-plus"></i> Add Bus Schedule with Multiple Stops</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="scheduleForm" onsubmit="return prepareStopsData()">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Select Bus <span class="text-danger">*</span></label>
+                            <select name="bus_id" class="form-control" required id="busSelect">
+                                <option value="">-- Choose Bus --</option>
+                                {% for bus in buses %}
+                                <option value="{{ bus.id }}" data-sitting-price="{{ bus.sitting_price_per_km }}" data-sleeper-price="{{ bus.sleeper_price_per_km }}">
+                                    {{ bus.bus_name }} ({{ bus.bus_number }}) - {{ bus.bus_type }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Select Main Route <span class="text-danger">*</span></label>
+                            <select name="route_id" class="form-control" required id="routeSelect">
+                                <option value="">-- Choose Route --</option>
+                                {% for route in routes %}
+                                <option value="{{ route.id }}" data-distance="{{ route.distance_km }}">
+                                    {{ route.origin }} → {{ route.destination }} ({{ route.distance_km }} km)
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Date and Time -->
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Departure Time <span class="text-danger">*</span></label>
+                            <input type="time" name="departure_time" class="form-control" required id="departureTime">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Arrival Time <span class="text-danger">*</span></label>
+                            <input type="time" name="arrival_time" class="form-control" required id="arrivalTime">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Travel Date <span class="text-danger">*</span></label>
+                            <input type="date" name="travel_date" class="form-control" required id="travelDate">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Base Fare (₹/km) <span class="text-danger">*</span></label>
+                            <input type="number" name="base_fare_per_km" class="form-control" step="0.01" required id="baseFare" placeholder="e.g., 2.5">
+                        </div>
+                    </div>
+
+                    <!-- Price Configuration -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Sitting Seat Price:</strong> ₹<span id="sittingPriceDisplay">0</span>/km<br>
+                                <strong>Sleeper Seat Price:</strong> ₹<span id="sleeperPriceDisplay">0</span>/km
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-success">
+                                <i class="fas fa-calculator"></i>
+                                <strong>Total Route Distance:</strong> <span id="routeDistance">0</span> km
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stops Section -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Intermediate Stops</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="stopsContainer">
+                                <!-- Initial stop will be added dynamically -->
+                            </div>
+                            
+                            <button type="button" class="btn add-stop-btn" onclick="addStop()">
+                                <i class="fas fa-plus-circle"></i> Add Another Stop
+                            </button>
+                            
+                            <div class="alert alert-warning mt-3">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Note:</strong> Add stops in order from origin to destination. 
+                                Passengers can board/alight at any stop with price calculated based on distance.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Preview -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-eye"></i> Route Preview</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="routePreview">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-info-circle"></i> Select bus and route to see preview
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-submit w-100">
+                        <i class="fas fa-save"></i> Add Schedule with Stops
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let stopCounter = 0;
+    let stopsData = [];
+
+    // Set min date to today
+    document.getElementById('travelDate').min = new Date().toISOString().split('T')[0];
+
+    // Update prices when bus changes
+    document.getElementById('busSelect').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const sittingPrice = selectedOption.getAttribute('data-sitting-price') || 2.5;
+        const sleeperPrice = selectedOption.getAttribute('data-sleeper-price') || 4.0;
+        
+        document.getElementById('sittingPriceDisplay').innerText = sittingPrice;
+        document.getElementById('sleeperPriceDisplay').innerText = sleeperPrice;
+        updateRoutePreview();
+    });
+
+    // Update distance when route changes
+    document.getElementById('routeSelect').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const distance = selectedOption.getAttribute('data-distance') || 0;
+        document.getElementById('routeDistance').innerText = distance;
+        updateRoutePreview();
+    });
+
+    // Real-time preview updates
+    document.getElementById('departureTime').addEventListener('change', updateRoutePreview);
+    document.getElementById('arrivalTime').addEventListener('change', updateRoutePreview);
+    document.getElementById('baseFare').addEventListener('input', updateRoutePreview);
+
+    function addStop(stopData = null) {
+        const container = document.getElementById('stopsContainer');
+        const stopDiv = document.createElement('div');
+        stopDiv.className = 'stop-card';
+        stopDiv.id = `stop_${stopCounter}`;
+        
+        stopDiv.innerHTML = `
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <label class="form-label">Stop Name</label>
+                    <input type="text" name="stop_name_${stopCounter}" class="form-control" 
+                           placeholder="e.g., Ajmer" value="${stopData ? stopData.name : ''}" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="form-label">Distance from Origin (km)</label>
+                    <input type="number" name="stop_distance_${stopCounter}" class="form-control distance-input" 
+                           placeholder="e.g., 135" step="0.01" value="${stopData ? stopData.distance : ''}" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="form-label">Stop Time</label>
+                    <input type="time" name="stop_time_${stopCounter}" class="form-control" 
+                           value="${stopData ? stopData.time : ''}">
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label class="form-label">&nbsp;</label><br>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeStop(${stopCounter})">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        container.appendChild(stopDiv);
+        
+        // Add event listener for distance input
+        const distanceInput = stopDiv.querySelector('.distance-input');
+        if (distanceInput) {
+            distanceInput.addEventListener('input', updateRoutePreview);
+        }
+        
+        stopCounter++;
+        updateRoutePreview();
+    }
+
+    function removeStop(stopId) {
+        const stopElement = document.getElementById(`stop_${stopId}`);
+        if (stopElement) {
+            stopElement.remove();
+            updateRoutePreview();
+        }
+    }
+
+    function updateRoutePreview() {
+        const busSelect = document.getElementById('busSelect');
+        const routeSelect = document.getElementById('routeSelect');
+        const departureTime = document.getElementById('departureTime').value;
+        const arrivalTime = document.getElementById('arrivalTime').value;
+        const baseFare = document.getElementById('baseFare').value;
+        
+        if (!busSelect.value || !routeSelect.value) {
+            document.getElementById('routePreview').innerHTML = `
+                <div class="text-center text-muted">
+                    <i class="fas fa-info-circle"></i> Select bus and route to see preview
+                </div>
+            `;
+            return;
+        }
+        
+        const busName = busSelect.options[busSelect.selectedIndex].text.split('(')[0];
+        const routeText = routeSelect.options[routeSelect.selectedIndex].text;
+        const [origin, destination] = routeText.split(' → ');
+        
+        // Collect stops
+        const stops = [];
+        document.querySelectorAll('.stop-card').forEach((card, index) => {
+            const nameInput = card.querySelector('input[name^="stop_name_"]');
+            const distInput = card.querySelector('input[name^="stop_distance_"]');
+            const timeInput = card.querySelector('input[name^="stop_time_"]');
+            
+            if (nameInput && nameInput.value && distInput && distInput.value) {
+                stops.push({
+                    name: nameInput.value,
+                    distance: parseFloat(distInput.value),
+                    time: timeInput ? timeInput.value : ''
+                });
+            }
+        });
+        
+        // Sort stops by distance
+        stops.sort((a, b) => a.distance - b.distance);
+        
+        // Generate preview HTML
+        let previewHtml = `
+            <div class="route-line">
+                <h6 class="text-center mb-3">${busName}</h6>
+                <div class="row">
+                    <div class="col text-center">
+                        <div class="route-point">
+                            <i class="fas fa-bus fa-2x text-primary"></i>
+                            <h6>Origin</h6>
+                            <strong>${origin}</strong>
+                            <div class="small text-muted">Departure: ${departureTime || '--:--'}</div>
+                        </div>
+                    </div>
+        `;
+        
+        stops.forEach((stop, idx) => {
+            previewHtml += `
+                <div class="col text-center">
+                    <div class="route-point">
+                        <i class="fas fa-map-marker-alt fa-2x text-warning"></i>
+                        <h6>Stop ${idx + 1}</h6>
+                        <strong>${stop.name}</strong>
+                        <div class="small">Distance: ${stop.distance} km</div>
+                        <div class="small text-muted">Time: ${stop.time || '--:--'}</div>
+                        <span class="price-tag">₹${(stop.distance * (baseFare || 0)).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        });
+        
+        const totalDistance = parseInt(routeSelect.options[routeSelect.selectedIndex].getAttribute('data-distance')) || 0;
+        
+        previewHtml += `
+                    <div class="col text-center">
+                        <div class="route-point">
+                            <i class="fas fa-flag-checkered fa-2x text-success"></i>
+                            <h6>Destination</h6>
+                            <strong>${destination}</strong>
+                            <div class="small text-muted">Arrival: ${arrivalTime || '--:--'}</div>
+                            <div class="small">Total Distance: ${totalDistance} km</div>
+                            <span class="price-tag">₹${(totalDistance * (baseFare || 0)).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="alert alert-info mt-3">
+                    <strong>Summary:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Total Stops: ${stops.length}</li>
+                        <li>Total Distance: ${totalDistance} km</li>
+                        <li>Base Fare: ₹${baseFare || 0}/km</li>
+                        <li>Sitting Seat Price: ₹${(totalDistance * (baseFare || 0)).toFixed(2)} (Full Route)</li>
+                        <li>Sleeper Seat Price: ₹${(totalDistance * (baseFare || 0) * 1.5).toFixed(2)} (Full Route)</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('routePreview').innerHTML = previewHtml;
+    }
+
+    function prepareStopsData() {
+        // Validate stops are in order
+        const distances = [];
+        document.querySelectorAll('.distance-input').forEach(input => {
+            if (input.value) {
+                distances.push(parseFloat(input.value));
+            }
+        });
+        
+        // Check if distances are in increasing order
+        for (let i = 1; i < distances.length; i++) {
+            if (distances[i] <= distances[i-1]) {
+                alert('Stop distances must be in increasing order! Please check stop distances.');
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    // Add initial stop
+    addStop();
+</script>
+{% endblock %}

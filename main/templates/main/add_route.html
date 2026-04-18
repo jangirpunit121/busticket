@@ -2,27 +2,35 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
+    <div class="col-md-8">
+        <div class="card border-0 shadow">
             <div class="card-header bg-info text-white">
                 <h4 class="mb-0"><i class="fas fa-route"></i> Add New Route</h4>
             </div>
             <div class="card-body">
                 <form method="POST">
                     {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label">Origin (From)</label>
-                        <input type="text" name="origin" class="form-control" placeholder="e.g., Jaipur" required>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Origin (From)</label>
+                            <input type="text" name="origin" class="form-control" placeholder="e.g., Jaipur" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Destination (To)</label>
+                            <input type="text" name="destination" class="form-control" placeholder="e.g., Indore" required>
+                        </div>
                     </div>
+                    
                     <div class="mb-3">
-                        <label class="form-label">Destination (To)</label>
-                        <input type="text" name="destination" class="form-control" placeholder="e.g., Indore" required>
+                        <label class="form-label">Total Distance (KM)</label>
+                        <input type="number" name="total_distance" class="form-control" placeholder="e.g., 450" required>
+                        <small class="text-muted">Distance from origin to destination in kilometers</small>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Distance (KM)</label>
-                        <input type="number" name="distance_km" class="form-control" placeholder="e.g., 450" required>
-                    </div>
-                    <button type="submit" class="btn btn-info w-100">Add Route</button>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Create Route
+                    </button>
                 </form>
             </div>
         </div>

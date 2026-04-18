@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row">
     <div class="col-12">
-        <div class="card">
+        <div class="card border-0 shadow">
             <div class="card-header bg-info text-white">
                 <h4 class="mb-0"><i class="fas fa-list"></i> Manage Routes</h4>
             </div>
@@ -11,28 +11,44 @@
                 <a href="{% url 'add_route' %}" class="btn btn-primary mb-3">
                     <i class="fas fa-plus"></i> Add New Route
                 </a>
+                
+                {% if routes %}
                 <div class="table-responsive">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr><th>ID</th><th>Origin</th><th>Destination</th><th>Distance (KM)</th><th>Actions</th></tr>
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Origin</th>
+                                <th>Destination</th>
+                                <th>Distance (KM)</th>
+                                <th>Actions</th>
+                            </tr>
                         </thead>
                         <tbody>
                             {% for route in routes %}
                             <tr>
                                 <td>{{ route.id }}</td>
-                                <td>{{ route.origin }}</td>
-                                <td>{{ route.destination }}</td>
-                                <td>{{ route.distance_km }}</td>
+                                <td><strong>{{ route.origin }}</strong></td>
+                                <td><strong>{{ route.destination }}</strong></td>
+                                <!-- FIXED: Changed distance_km to total_distance -->
+                                <td>{{ route.total_distance }} km</td>
                                 <td>
-                                    <a href="{% url 'delete_route' route.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this route?')">Delete</a>
+                                    <a href="{% url 'delete_route' route.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this route? This will also delete all stops!')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
                                 </td>
                             </tr>
-                            {% empty %}
-                            <tr><td colspan="5" class="text-center">No routes added yet</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <div class="alert alert-info text-center py-4">
+                    <i class="fas fa-route fa-3x mb-2 d-block"></i>
+                    <h5>No routes added yet</h5>
+                    <p>Click "Add New Route" to create your first route</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>

@@ -122,8 +122,8 @@
                             <select name="route_id" class="form-control" required id="routeSelect">
                                 <option value="">-- Choose Route --</option>
                                 {% for route in routes %}
-                                <option value="{{ route.id }}" data-distance="{{ route.distance_km }}">
-                                    {{ route.origin }} → {{ route.destination }} ({{ route.distance_km }} km)
+                                <option value="{{ route.id }}" data-distance="{{ route.total_distance }}">
+                                    {{ route.origin }} → {{ route.destination }} ({{ route.total_distance }} km)
                                 </option>
                                 {% endfor %}
                             </select>
@@ -146,7 +146,7 @@
                         </div>
                         <div class="col-md-3 mb-3">
                             <label class="form-label">Base Fare (₹/km) <span class="text-danger">*</span></label>
-                            <input type="number" name="base_fare_per_km" class="form-control" step="0.01" required id="baseFare" placeholder="e.g., 2.5">
+                            <input type="number" name="base_fare_per_km" class="form-control" step="0.01" required id="baseFare" placeholder="e.g., 2.5" value="2.5">
                         </div>
                     </div>
 
@@ -300,7 +300,7 @@
         const routeSelect = document.getElementById('routeSelect');
         const departureTime = document.getElementById('departureTime').value;
         const arrivalTime = document.getElementById('arrivalTime').value;
-        const baseFare = document.getElementById('baseFare').value;
+        const baseFare = parseFloat(document.getElementById('baseFare').value) || 0;
         
         if (!busSelect.value || !routeSelect.value) {
             document.getElementById('routePreview').innerHTML = `
@@ -313,7 +313,12 @@
         
         const busName = busSelect.options[busSelect.selectedIndex].text.split('(')[0];
         const routeText = routeSelect.options[routeSelect.selectedIndex].text;
-        const [origin, destination] = routeText.split(' → ');
+        const routeDistance = parseInt(routeSelect.options[routeSelect.selectedIndex].getAttribute('data-distance')) || 0;
+        
+        // Extract origin and destination from route text
+        const routeParts = routeText.split(' → ');
+        const origin = routeParts[0];
+        const destination = routeParts[1] ? routeParts[1].split(' ')[0] : '';
         
         // Collect stops
         const stops = [];
@@ -337,7 +342,7 @@
         // Generate preview HTML
         let previewHtml = `
             <div class="route-line">
-                <h6 class="text-center mb-3">${busName}</h6>
+                <h6 class="text-center mb-3">${busName.trim()}</h6>
                 <div class="row">
                     <div class="col text-center">
                         <div class="route-point">
@@ -350,6 +355,7 @@
         `;
         
         stops.forEach((stop, idx) => {
+            const stopPrice = (stop.distance * baseFare).toFixed(2);
             previewHtml += `
                 <div class="col text-center">
                     <div class="route-point">
@@ -358,13 +364,15 @@
                         <strong>${stop.name}</strong>
                         <div class="small">Distance: ${stop.distance} km</div>
                         <div class="small text-muted">Time: ${stop.time || '--:--'}</div>
-                        <span class="price-tag">₹${(stop.distance * (baseFare || 0)).toFixed(2)}</span>
+                        <span class="price-tag">₹${stopPrice}</span>
                     </div>
                 </div>
             `;
         });
         
-        const totalDistance = parseInt(routeSelect.options[routeSelect.selectedIndex].getAttribute('data-distance')) || 0;
+        const totalDistance = routeDistance;
+        const totalPrice = (totalDistance * baseFare).toFixed(2);
+        const sleeperTotalPrice = (totalDistance * baseFare * 1.5).toFixed(2);
         
         previewHtml += `
                     <div class="col text-center">
@@ -374,7 +382,7 @@
                             <strong>${destination}</strong>
                             <div class="small text-muted">Arrival: ${arrivalTime || '--:--'}</div>
                             <div class="small">Total Distance: ${totalDistance} km</div>
-                            <span class="price-tag">₹${(totalDistance * (baseFare || 0)).toFixed(2)}</span>
+                            <span class="price-tag">₹${totalPrice}</span>
                         </div>
                     </div>
                 </div>
@@ -384,9 +392,9 @@
                     <ul class="mb-0 mt-2">
                         <li>Total Stops: ${stops.length}</li>
                         <li>Total Distance: ${totalDistance} km</li>
-                        <li>Base Fare: ₹${baseFare || 0}/km</li>
-                        <li>Sitting Seat Price: ₹${(totalDistance * (baseFare || 0)).toFixed(2)} (Full Route)</li>
-                        <li>Sleeper Seat Price: ₹${(totalDistance * (baseFare || 0) * 1.5).toFixed(2)} (Full Route)</li>
+                        <li>Base Fare: ₹${baseFare}/km</li>
+                        <li>Sitting Seat Price (Full Route): ₹${totalPrice}</li>
+                        <li>Sleeper Seat Price (Full Route): ₹${sleeperTotalPrice}</li>
                     </ul>
                 </div>
             </div>

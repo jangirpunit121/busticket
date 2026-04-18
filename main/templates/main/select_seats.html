@@ -2,6 +2,7 @@
 
 {% block content %}
 <style>
+    /* SAME CSS - NO CHANGE */
     * {
         margin: 0;
         padding: 0;
@@ -14,14 +15,12 @@
         min-height: 100vh;
     }
 
-    /* Main Container */
     .booking-container {
         max-width: 1600px;
         margin: 0 auto;
         padding: 30px 20px;
     }
 
-    /* Three Columns - Left to Right */
     .three-columns {
         display: flex;
         gap: 20px;
@@ -29,7 +28,6 @@
         flex-wrap: wrap;
     }
 
-    /* Column 1 - Lower Deck (Auto Width) */
     .column-lower {
         flex: 1;
         background: white;
@@ -43,7 +41,6 @@
         transform: translateY(-5px);
     }
 
-    /* Column 2 - Upper Deck (Auto Width) */
     .column-upper {
         flex: 1;
         background: white;
@@ -57,7 +54,6 @@
         transform: translateY(-5px);
     }
 
-    /* Column 3 - Summary (280px Fixed Width) */
     .column-summary {
         width: 280px;
         background: white;
@@ -68,7 +64,6 @@
         overflow: hidden;
     }
 
-    /* Deck Headers */
     .deck-title {
         font-size: 18px;
         font-weight: 700;
@@ -83,7 +78,6 @@
         color: #e74c3c;
     }
 
-    /* Driver Seat */
     .driver-seat {
         width: 50px;
         height: 50px;
@@ -98,7 +92,6 @@
         box-shadow: 0 4px 15px rgba(0,0,0,0.15);
     }
 
-    /* Seat Row */
     .seat-row {
         display: flex;
         justify-content: space-between;
@@ -106,14 +99,12 @@
         gap: 10px;
     }
 
-    /* Left Side Seats */
     .left-seats {
         display: flex;
         gap: 8px;
         flex: 1;
     }
 
-    /* Right Side Seats */
     .right-seats {
         display: flex;
         gap: 8px;
@@ -121,7 +112,6 @@
         justify-content: flex-end;
     }
 
-    /* Common Seat Style */
     .seat {
         display: flex;
         flex-direction: column;
@@ -135,7 +125,6 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
-    /* Sitting Seat */
     .seat.sitting {
         width: 55px;
         height: 55px;
@@ -143,7 +132,6 @@
         gap: 3px;
     }
 
-    /* Sleeper Seat */
     .seat.sleeper {
         width: 50px;
         height: 70px;
@@ -151,7 +139,6 @@
         gap: 5px;
     }
 
-    /* Available Seat */
     .seat.available {
         background: #ffffff;
         border: 2px solid #e0e0e0;
@@ -164,7 +151,6 @@
         box-shadow: 0 8px 20px rgba(40,167,69,0.2);
     }
 
-    /* Selected Seat */
     .seat.selected {
         background: linear-gradient(135deg, #28a745, #20c997);
         border: 2px solid #1e7e34;
@@ -173,7 +159,6 @@
         box-shadow: 0 8px 20px rgba(40,167,69,0.3);
     }
 
-    /* Sold Seat */
     .seat.sold {
         background: linear-gradient(135deg, #dc3545, #c82333);
         border: 2px solid #b91d2c;
@@ -192,7 +177,6 @@
         color: #28a745;
     }
 
-    /* ========== SUMMARY CARD - 280px WIDTH ========== */
     .summary-card {
         height: 100%;
         display: flex;
@@ -225,7 +209,6 @@
         flex-direction: column;
     }
 
-    /* Journey Info */
     .journey-card {
         background: linear-gradient(135deg, #f8f9fa, #e9ecef);
         border-radius: 12px;
@@ -272,7 +255,6 @@
         color: #666;
     }
 
-    /* Selected Seats List */
     .seats-section {
         flex: 1;
         margin-bottom: 15px;
@@ -364,7 +346,6 @@
         font-size: 11px;
     }
 
-    /* Total Amount */
     .total-amount-card {
         background: linear-gradient(135deg, #28a745, #20c997);
         color: white;
@@ -386,7 +367,6 @@
         margin-top: 3px;
     }
 
-    /* Continue Button */
     .continue-btn {
         width: 100%;
         padding: 10px;
@@ -413,7 +393,6 @@
         transform: none;
     }
 
-    /* Legend */
     .legend-container {
         display: flex;
         gap: 10px;
@@ -437,7 +416,6 @@
         align-items: center;
     }
 
-    /* Footer */
     .footer-bar {
         margin-top: 30px;
         padding: 12px 20px;
@@ -471,7 +449,6 @@
         font-size: 11px;
     }
 
-    /* Scrollbar */
     .seats-list-container::-webkit-scrollbar {
         width: 4px;
     }
@@ -486,7 +463,6 @@
         border-radius: 10px;
     }
 
-    /* Responsive */
     @media (max-width: 1100px) {
         .three-columns {
             flex-direction: column;
@@ -522,7 +498,6 @@
 </style>
 
 <div class="booking-container">
-    <!-- Three Columns - Left to Right -->
     <div class="three-columns">
 
         <!-- COLUMN 1: LOWER DECK -->
@@ -539,9 +514,9 @@
                 <div class="seat-row">
                     <div class="left-seats">
                         <div class="seat sitting {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
-                             data-seat="{{ seat.seat_number }}"
+                             data-seat="{{ seat.seat_number }}" 
                              data-price="{{ sitting_price }}"
-                             data-type="Sitting"
+                             data-type="sitting"
                              onclick="selectSeat(this)">
                             <div>{{ seat.seat_number }}</div>
                             <div class="seat-price">₹{{ sitting_price|floatformat:0 }}</div>
@@ -550,9 +525,9 @@
                     <div class="right-seats">
                 {% else %}
                         <div class="seat sitting {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
-                             data-seat="{{ seat.seat_number }}"
+                             data-seat="{{ seat.seat_number }}" 
                              data-price="{{ sitting_price }}"
-                             data-type="Sitting"
+                             data-type="sitting"
                              onclick="selectSeat(this)">
                             <div>{{ seat.seat_number }}</div>
                             <div class="seat-price">₹{{ sitting_price|floatformat:0 }}</div>
@@ -577,9 +552,9 @@
                 <div class="seat-row">
                     <div class="left-seats">
                         <div class="seat sleeper {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
-                             data-seat="{{ seat.seat_number }}"
+                             data-seat="{{ seat.seat_number }}" 
                              data-price="{{ sleeper_price }}"
-                             data-type="Sleeper"
+                             data-type="sleeper"
                              onclick="selectSeat(this)">
                             <div>{{ seat.seat_number }}</div>
                             <div class="seat-price">₹{{ sleeper_price|floatformat:0 }}</div>
@@ -588,9 +563,9 @@
                     <div class="right-seats">
                 {% else %}
                         <div class="seat sleeper {% if seat.status == 'booked' %}sold{% else %}available{% endif %}"
-                             data-seat="{{ seat.seat_number }}"
+                             data-seat="{{ seat.seat_number }}" 
                              data-price="{{ sleeper_price }}"
-                             data-type="Sleeper"
+                             data-type="sleeper"
                              onclick="selectSeat(this)">
                             <div>{{ seat.seat_number }}</div>
                             <div class="seat-price">₹{{ sleeper_price|floatformat:0 }}</div>
@@ -604,7 +579,7 @@
             {% endfor %}
         </div>
 
-        <!-- COLUMN 3: SUMMARY - 280px WIDTH -->
+        <!-- COLUMN 3: SUMMARY -->
         <div class="column-summary">
             <div class="summary-card">
                 <div class="summary-header">
@@ -613,7 +588,6 @@
                 </div>
 
                 <div class="summary-body">
-                    <!-- Journey Details -->
                     <div class="journey-card">
                         <div class="route-point">
                             {{ origin }} <i class="fas fa-arrow-right"></i> {{ destination }}
@@ -634,7 +608,6 @@
                         </div>
                     </div>
 
-                    <!-- Selected Seats -->
                     <div class="seats-section">
                         <div class="section-title">
                             <i class="fas fa-chair"></i> Selected Seats
@@ -647,22 +620,25 @@
                         </div>
                     </div>
 
-                    <!-- Total Amount -->
                     <div class="total-amount-card">
                         <div class="total-label">TOTAL</div>
                         <div class="total-value">₹ <span id="totalPrice">0</span></div>
                     </div>
 
-                    <!-- Continue Button -->
                     <form method="POST" action="{% url 'passenger_details' %}">
                         {% csrf_token %}
                         <input type="hidden" name="selected_seats" id="selectedSeatsInput">
+                        <input type="hidden" name="schedule_id" value="{{ schedule.id }}">
+                        <input type="hidden" name="origin" value="{{ origin }}">
+                        <input type="hidden" name="destination" value="{{ destination }}">
+                        <input type="hidden" name="distance" value="{{ distance }}">
+                        <input type="hidden" name="sitting_price" value="{{ sitting_price }}">
+                        <input type="hidden" name="sleeper_price" value="{{ sleeper_price }}">
                         <button type="submit" class="continue-btn" id="continueBtn" disabled>
                             Continue <i class="fas fa-arrow-right"></i>
                         </button>
                     </form>
 
-                    <!-- Legend -->
                     <div class="legend-container">
                         <div><span class="legend-dot" style="background: white; border: 2px solid #ddd;"></span> Available</div>
                         <div><span class="legend-dot" style="background: #28a745;"></span> Selected</div>
@@ -674,7 +650,6 @@
 
     </div>
 
-    <!-- FOOTER -->
     <div class="footer-bar">
         <p><i class="fas fa-shield-alt"></i> Safe & Secure Booking</p>
         <p><i class="fas fa-headset"></i> 24/7 Support</p>
@@ -686,7 +661,10 @@
 </div>
 
 <script>
+    // FIXED LOGIC: Store seat with its own price
     let selectedSeats = [];
+    let selectedPrices = [];
+    let selectedTypes = [];
 
     function selectSeat(element) {
         if (element.classList.contains('sold')) return;
@@ -695,12 +673,20 @@
         let price = parseFloat(element.dataset.price);
         let type = element.dataset.type;
 
-        if (selectedSeats.includes(seatNum)) {
-            selectedSeats = selectedSeats.filter(s => s !== seatNum);
+        let index = selectedSeats.indexOf(seatNum);
+        
+        if (index !== -1) {
+            // Deselect
+            selectedSeats.splice(index, 1);
+            selectedPrices.splice(index, 1);
+            selectedTypes.splice(index, 1);
             element.classList.remove('selected');
             element.classList.add('available');
         } else {
+            // Select
             selectedSeats.push(seatNum);
+            selectedPrices.push(price);
+            selectedTypes.push(type);
             element.classList.remove('available');
             element.classList.add('selected');
         }
@@ -728,25 +714,27 @@
         let html = '';
         let total = 0;
 
-        selectedSeats.forEach(seat => {
-            let element = document.querySelector(`[data-seat="${seat}"]`);
-            let price = parseFloat(element.dataset.price);
-            let type = element.dataset.type;
+        for (let i = 0; i < selectedSeats.length; i++) {
+            let seat = selectedSeats[i];
+            let price = selectedPrices[i];
+            let type = selectedTypes[i];
             total += price;
-            let icon = type === 'Sitting' ? 'fa-chair' : 'fa-bed';
-            let badgeClass = type === 'Sitting' ? 'sitting' : 'sleeper';
+            let icon = type === 'sitting' ? 'fa-chair' : 'fa-bed';
+            let badgeClass = type === 'sitting' ? 'sitting' : 'sleeper';
+            let typeName = type === 'sitting' ? 'Sitting' : 'Sleeper';
+            
             html += `<div class="seat-item-card">
                         <div class="seat-info">
                             <div class="seat-badge ${badgeClass}">
                                 <i class="fas ${icon}"></i>
                             </div>
                             <div class="seat-details">
-                                <strong>${seat}</strong> <small>(${type})</small>
+                                <strong>${seat}</strong> <small>(${typeName})</small>
                             </div>
                         </div>
                         <div class="seat-price-tag">₹${price}</div>
                     </div>`;
-        });
+        }
 
         container.innerHTML = html;
         totalEl.innerText = total;

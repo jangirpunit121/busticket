@@ -227,17 +227,46 @@ def passenger_details(request):
             return redirect('search_buses')
         
         selected_seats_list = [s.strip() for s in selected_seats.split(',') if s.strip()]
-        booking_session = request.session.get('booking_session', {})
-        schedule = get_object_or_404(RouteSchedule, id=booking_session.get('schedule_id'))
+        schedule_id = request.POST.get('schedule_id')
         
-        # Hold seats
+        if not schedule_id:
+            messages.error(request, "Schedule not found")
+            return redirect('search_buses')
+        
+        schedule = get_object_or_404(RouteSchedule, id=schedule_id)
+        origin = request.POST.get('origin')
+        destination = request.POST.get('destination')
+        distance = request.POST.get('distance')
+        
+        # Get prices from POST
+        sitting_price = float(request.POST.get('sitting_price', 0))
+        sleeper_price = float(request.POST.get('sleeper_price', 0))
+        
+        # Calculate individual seat prices based on seat type
+        seat_prices = []
+        for seat_num in selected_seats_list:
+            try:
+                seat = schedule.seats.get(seat_number=seat_num)
+                if seat.seat_type == 'sitting':
+                    seat_prices.append(sitting_price)
+                else:
+                    seat_prices.append(sleeper_price)
+            except Seat.DoesNotExist:
+                seat_prices.append(sitting_price)
+        
+        subtotal = sum(seat_prices)
+        
+        # Hold seats for 1 hour
         hold_expiry = timezone.now() + timedelta(hours=1)
         for seat_num in selected_seats_list:
-            seat = schedule.seats.get(seat_number=seat_num)
-            if seat.status == 'available':
-                seat.status = 'hold'
-                seat.hold_expiry = hold_expiry
-                seat.save()
+            try:
+                seat = schedule.seats.get(seat_number=seat_num)
+                if seat.status == 'available':
+                    seat.status = 'hold'
+                    seat.hold_expiry = hold_expiry
+                    seat.save()
+            except Seat.DoesNotExist:
+                pass
         
         request.session['held_seats'] = selected_seats_list
         request.session['hold_expiry'] = hold_expiry.isoformat()
@@ -245,11 +274,13 @@ def passenger_details(request):
         return render(request, 'main/passenger_details.html', {
             'selected_seats': selected_seats_list,
             'schedule': schedule,
-            'origin': booking_session.get('origin'),
-            'destination': booking_session.get('destination'),
-            'distance': booking_session.get('distance'),
-            'sitting_price': booking_session.get('sitting_price'),
-            'sleeper_price': booking_session.get('sleeper_price'),
+            'origin': origin,
+            'destination': destination,
+            'distance': distance,
+            'sitting_price': sitting_price,
+            'sleeper_price': sleeper_price,
+            'seat_prices': seat_prices,
+            'subtotal': subtotal
         })
     
     return redirect('search_buses')

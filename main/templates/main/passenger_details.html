@@ -18,6 +18,8 @@
                     <input type="hidden" name="distance" value="{{ distance }}">
                     <input type="hidden" name="sitting_price" value="{{ sitting_price }}">
                     <input type="hidden" name="sleeper_price" value="{{ sleeper_price }}">
+                    <input type="hidden" name="seat_prices" id="seatPricesInput" value="{{ seat_prices|join:',' }}">
+                    <input type="hidden" name="subtotal" value="{{ subtotal }}">
                     
                     <!-- Coupon Details -->
                     <input type="hidden" name="coupon_code" id="couponCodeInput" value="">
@@ -28,6 +30,7 @@
                     <div class="card mb-3 border">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">Passenger for Seat {{ seat }}</h5>
+                            <small>Price: ₹{{ seat_prices|slice:forloop.counter0|first|default:sitting_price }}</small>
                         </div>
                         <div class="card-body">
                             <div class="row">
@@ -80,9 +83,9 @@
                     </div>
                     
                     <div class="alert alert-info text-center">
-                        <strong>Subtotal: ₹<span id="subtotalAmount">0</span></strong><br>
+                        <strong>Subtotal: ₹<span id="subtotalAmount">{{ subtotal }}</span></strong><br>
                         <strong class="text-success">Discount: -₹<span id="discountDisplay">0</span></strong><br>
-                        <strong>Final Amount: ₹<span id="finalAmountDisplay">0</span></strong>
+                        <strong>Final Amount: ₹<span id="finalAmountDisplay">{{ subtotal }}</span></strong>
                     </div>
                     
                     <button type="submit" class="btn btn-primary w-100 btn-lg">Proceed to Payment</button>
@@ -93,13 +96,9 @@
 </div>
 
 <script>
-    // Calculate subtotal
-    let subtotal = {{ selected_seats|length }} * {{ sitting_price|default:0 }};
+    let subtotal = {{ subtotal }};
     let discount = 0;
     let finalAmount = subtotal;
-    
-    document.getElementById('subtotalAmount').innerText = subtotal;
-    document.getElementById('finalAmountDisplay').innerText = finalAmount;
     
     function applyCoupon() {
         const code = document.getElementById('couponCode').value.trim().toUpperCase();

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-10">
-        <div class="card">
+        <div class="card border-0 shadow">
             <div class="card-header {% if booking.payment_status == 'completed' %}bg-success{% else %}bg-warning{% endif %} text-white">
                 <h4 class="mb-0"><i class="fas fa-ticket-alt"></i> Booking Status</h4>
                 <small>Booking ID: {{ booking.booking_id }}</small>
@@ -28,7 +28,7 @@
                 <div class="row">
                     <!-- Ticket Details -->
                     <div class="col-md-6">
-                        <div class="card mb-3">
+                        <div class="card mb-3 border">
                             <div class="card-header bg-info text-white">
                                 <h5 class="mb-0"><i class="fas fa-bus"></i> Ticket Details</h5>
                             </div>
@@ -85,7 +85,7 @@
                     
                     <!-- Passenger Details -->
                     <div class="col-md-6">
-                        <div class="card mb-3">
+                        <div class="card mb-3 border">
                             <div class="card-header bg-success text-white">
                                 <h5 class="mb-0"><i class="fas fa-users"></i> Passenger Details</h5>
                             </div>
@@ -127,7 +127,7 @@
                         </div>
                         
                         <!-- Payment Details -->
-                        <div class="card">
+                        <div class="card border">
                             <div class="card-header bg-dark text-white">
                                 <h5 class="mb-0"><i class="fas fa-credit-card"></i> Payment Details</h5>
                             </div>
@@ -135,7 +135,7 @@
                                 <table class="table table-bordered table-sm">
                                     <tr>
                                         <th width="40%">Total Amount</th>
-                                        <td>₹{{ booking.total_amount }}</td>
+                                        <td>₹{{ booking.total_amount|default:booking.final_amount }}</td>
                                     </tr>
                                     {% if booking.discount_amount > 0 %}
                                     <tr>
@@ -145,12 +145,12 @@
                                     {% endif %}
                                     <tr>
                                         <th>Final Amount</th>
-                                        <td><strong>₹{{ booking.final_amount }}</strong></td>
+                                        <td><strong class="text-success">₹{{ booking.final_amount|default:booking.total_amount }}</strong></td>
                                     </tr>
                                     {% if booking.coupon_code %}
                                     <tr>
                                         <th>Coupon Applied</th>
-                                        <td>{{ booking.coupon_code }}</td>
+                                        <td><span class="badge bg-info">{{ booking.coupon_code }}</span></td>
                                     </tr>
                                     {% endif %}
                                     <tr>
@@ -180,7 +180,7 @@
                 <!-- Contact Details -->
                 <div class="row mt-3">
                     <div class="col-12">
-                        <div class="card">
+                        <div class="card border">
                             <div class="card-header bg-secondary text-white">
                                 <h5 class="mb-0"><i class="fas fa-phone-alt"></i> Contact Details</h5>
                             </div>
@@ -227,6 +227,11 @@
         }
         .card {
             border: 1px solid #ddd !important;
+            box-shadow: none !important;
+        }
+        .card-header {
+            background-color: #f8f9fa !important;
+            color: #000 !important;
         }
     }
 </style>

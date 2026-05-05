@@ -22,7 +22,14 @@
                                     <br><small>{{ booking.schedule.bus.bus_name }} | {{ booking.travel_date|date:"d M Y" }}</small>
                                 </div>
                                 <div class="col-md-2">
-                                    ₹{{ booking.final_amount }}
+                                    <!-- Fixed: Show correct amount -->
+                                    {% if booking.final_amount and booking.final_amount > 0 %}
+                                        ₹{{ booking.final_amount }}
+                                    {% elif booking.total_amount and booking.total_amount > 0 %}
+                                        ₹{{ booking.total_amount }}
+                                    {% else %}
+                                        ₹{{ booking.amount|default:0 }}
+                                    {% endif %}
                                 </div>
                                 <div class="col-md-2">
                                     {% if booking.payment_status == 'completed' %}
@@ -34,11 +41,24 @@
                                     {% endif %}
                                 </div>
                                 <div class="col-md-3 text-end">
-                                    <a href="{% url 'booking_status' booking.id %}" class="btn btn-sm btn-info">View</a>
-                                    {% if booking.payment_status == 'failed' %}
-                                        <a href="{% url 'retry_payment' booking.id %}" class="btn btn-sm btn-warning">Pay Now</a>
+                                    <a href="{% url 'booking_status' booking.id %}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    {% if booking.payment_status == 'failed' or booking.payment_status == 'pending' %}
+                                        <a href="{% url 'retry_payment' booking.id %}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-credit-card"></i> Pay Now
+                                        </a>
                                     {% endif %}
                                 </div>
+                            </div>
+                            <!-- Show passenger names -->
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-users"></i> Passengers: 
+                                    {% for passenger in booking.passengers.all %}
+                                        {{ passenger.passenger_name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </small>
                             </div>
                         </div>
                     </div>
